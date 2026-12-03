@@ -86,7 +86,7 @@ function el(t,c,x){ var e=document.createElement(t); if(c) e.className=c; if(x!=
 // ---- the Kiryat Ata app (PWA, user 25.11.2026: "older people asked for an app on the phone's home screen") ----
 // manifest /ata/manifest.json + service worker /ata/sw.js; a gold "📲 התקנה" button in the top bar and on every
 // [data-kp-install] element opens the browser's install prompt, or simple steps for iPhone / Android / computer.
-var APPI="https://yudataub.github.io/kol-toda-img-4/ata/app/", deferred=null;
+var APPI="https://www.kol-toda.co.il/kol-toda-img-4/ata/app/", deferred=null;
 var STANDALONE=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
 window.addEventListener("beforeinstallprompt",function(e){ e.preventDefault(); deferred=e; });
 window.addEventListener("appinstalled",function(){ setTimeout(function(){ try{ clog("app_installed",{}); }catch(e){} },0); deferred=null; document.documentElement.classList.add("kp-app"); });
