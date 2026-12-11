@@ -15,6 +15,7 @@
     ["אילת",29.5577,34.9519],["דימונה",31.07,35.033],["ערד",31.2589,35.2128],["אופקים",31.314,34.6203],["נתיבות",31.421,34.588],["שדרות",31.525,34.596],["קרית מלאכי",31.731,34.746],
     ["יבנה",31.878,34.739],["מודיעין",31.898,35.0104],["אריאל",32.105,35.189],["מעלה אדומים",31.777,35.298],["עמנואל",32.16,35.135],["קרית ארבע",31.53,35.118],["קרית יערים",31.803,35.1],
     ["רכסים",32.748,35.098],["קרית ביאליק",32.837,35.088],["קרית מוצקין",32.837,35.077],["קרית ים",32.849,35.069],["נשר",32.77,35.042],["יקנעם",32.659,35.11],["זכרון יעקב",32.571,34.954]];
+  var anyEvt = false, nullAlpha = false;
   var here = null, bearing = null, heading = null, gotCompass = false, alignedOnce = false, ov = null, lastT = 0;
 
   var css = "" +
@@ -23,13 +24,13 @@
     ".kvov h2{margin:6px 0 2px;font-family:'Frank Ruhl Libre',serif;font-size:28px}" +
     ".kvov .kvsub{opacity:.85;font-size:15px;margin:0 0 10px;max-width:420px}" +
     ".kvx{position:absolute;top:12px;left:12px;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:22px;width:44px;height:44px;border-radius:50%;cursor:pointer}" +
-    ".kvdial{position:relative;width:min(74vw,320px);height:min(74vw,320px);margin:40px auto 10px}" +
+    ".kvdial{position:relative;width:min(70vw,300px);height:min(70vw,300px);margin:50px auto 50px}" +
     ".kvring{position:absolute;inset:0;border-radius:50%;border:3px solid rgba(255,255,255,.35);background:radial-gradient(circle,#24357a 0%,#16225a 70%);transition:transform .15s linear}" +
     ".kvring span{position:absolute;left:50%;top:50%;font-weight:800;font-size:18px;width:30px;margin-left:-15px;margin-top:-13px}" +
     ".kvarrow{position:absolute;inset:0;transition:transform .15s linear;opacity:0}.kvarrow.on{opacity:1}" +
     ".kvarrow .a{position:absolute;left:50%;top:7%;width:0;height:0;margin-left:-26px;border-left:26px solid transparent;border-right:26px solid transparent;border-bottom:62px solid #F5C842;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}" +
     ".kvarrow .s{position:absolute;left:50%;top:calc(7% + 58px);width:12px;margin-left:-6px;height:30%;background:#F5C842;border-radius:0 0 6px 6px}" +
-    ".kvarrow .lbl{position:absolute;left:0;right:0;top:-34px;font-weight:800;font-size:16px;color:#FFE38A}" +
+    ".kvarrow .lbl{position:absolute;left:50%;width:90px;margin-left:-45px;top:-44px;line-height:24px;font-weight:800;font-size:16px;color:#FFE38A}" +
     ".kvhow{font-size:14px;opacity:.85;margin:2px 0 4px}" +
     ".kvme{position:absolute;left:50%;top:-14px;margin-left:-11px;width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-top:16px solid #fff}" +
     ".kvc{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fff}" +
@@ -66,7 +67,7 @@
     ov.innerHTML = (APP ? '' : '<button class="kvx" id="kvx" aria-label="סגירה">✕</button>') +
       '<h2>🧭 לאן מתפללים?</h2><p class="kvsub">"והתפללו אליך דרך ארצם... והעיר אשר בחרת" – מתפללים לכיוון ירושלים והמקדש</p>' +
       '<div class="kvdial"><div class="kvring" id="kvring"></div>' +
-      '<div class="kvarrow" id="kvarrow"><div class="lbl">ירושלים</div><div class="a"></div><div class="s"></div></div><div class="kvme"></div><div class="kvc"></div></div>' +
+      '<div class="kvarrow" id="kvarrow"><div class="lbl" id="kvlbl">ירושלים</div><div class="a"></div><div class="s"></div></div><div class="kvme"></div><div class="kvc"></div></div>' +
       '<div class="kvhow">מחזיקים את הטלפון שטוח, החלק העליון קדימה (▼ = לאן אתם פונים)</div>' +
       '<div class="kvst" id="kvst">מאתר את המקום שלך…</div><div class="kvinfo" id="kvinfo"></div><div id="kvbtns"></div>' +
       '<div class="kvcity">📍 לא מדויק? בחרו עיר:<select id="kvsel"><option value="">— העיר שלי —</option></select></div>' +
@@ -97,7 +98,7 @@
   }
 
   function open() {
-    alignedOnce = false; gotCompass = false; heading = null; noCompassShown = false;
+    alignedOnce = false; gotCompass = false; heading = null; noCompassShown = false; anyEvt = false; nullAlpha = false;
     build(); if (!APP) document.body.style.overflow = "hidden";
     startCompass();                     // must start inside the click (iPhone asks for permission)
     var fb = function () { if (APP) askCity(); else setHere(ATA, true); };
@@ -120,17 +121,26 @@
     info.innerHTML = (fallback ? "לא קיבלתי מיקום, אז חישבתי לפי מרכז קרית אתא.<br>" : "") + (pos.name ? "לפי מרכז " + pos.name + ". " : "") +
       (inJlm ? "אתם בירושלים – מתפללים לכיוון המקדש (הר הבית), " : abroad ? "אתם בחוץ לארץ – מתפללים לכיוון ארץ ישראל, ירושלים והמקדש. המרחק " + Math.round(d).toLocaleString("he-IL") + " ק\"מ, " : "ירושלים במרחק " + Math.round(d) + " ק\"מ, ") +
       "לכיוון <b>" + dirName(bearing) + "</b> (" + Math.round(bearing) + "° מהצפון).";
-    if (!noCompassShown) setTimeout(function () { if (ov && !gotCompass && !noCompassShown) noCompass(); }, 2500);
+    if (!noCompassShown) setTimeout(function () { if (ov && !gotCompass && !noCompassShown) noCompass(); }, 4000);
     draw();
   }
   var noCompassShown = false;
   function noCompass() {
     noCompassShown = true;
-    $("kvst").textContent = "אין מצפן במכשיר הזה";
-    $("kvinfo").innerHTML += "<br>החץ מראה את הכיוון כשהצפון למעלה (כמו במפה). בטלפון החץ מסתובב לבד לפי הכיוון שאתם עומדים." +
-      "<br>טיפ: בצהריים השמש נמצאת בדרום, בבוקר במזרח ובערב במערב." + (bearing > 160 && bearing < 190 ? " מכאן ירושלים כמעט בדיוק לכיוון השמש של הצהריים." : "");
-    if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === "function") {
-      var b = el("button", "kvgo", "🧭 להפעיל את המצפן"); b.onclick = function () { startCompass(); b.remove(); }; $("kvbtns").appendChild(b);
+    var mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent), inApp = /WhatsApp|FBAN|FBAV|Instagram|Telegram|; wv\)/i.test(navigator.userAgent);
+    $("kvst").textContent = "המצפן של הטלפון לא עונה";
+    var why = !mobile ? "במחשב אין מצפן – פתחו את הדף בטלפון." :
+      nullAlpha ? "נראה שבטלפון הזה אין חיישן מצפן (יש טלפונים פשוטים בלי מגנטומטר)." :
+      inApp ? "הדף נפתח בתוך אפליקציה (וואטסאפ וכדומה). פתחו אותו בכרום: ⋮ למעלה ← \"פתיחה בכרום\"." :
+      /Android/i.test(navigator.userAgent) ? "בכרום: ⋮ ← הגדרות ← הגדרות אתרים ← <b>חיישני תנועה</b> ← לאפשר. אחר כך לרענן את הדף." :
+      "באייפון צריך לאשר \"תנועה וכיוון\" – לחצו על הכפתור למטה.";
+    $("kvinfo").innerHTML += "<br><b>למה?</b> " + why +
+      "<br>בינתיים החץ מראה את הכיוון כשהצפון למעלה (כמו במפה)." +
+      "<br>טיפ: בצהריים השמש בדרום, בבוקר במזרח ובערב במערב." + (bearing > 160 && bearing < 190 ? " מכאן ירושלים כמעט בדיוק לכיוון השמש של הצהריים." : "");
+    if (mobile) {
+      var b = el("button", "kvgo", "🧭 לנסות שוב את המצפן");
+      b.onclick = function () { b.remove(); noCompassShown = false; $("kvst").textContent = "בודק את המצפן…"; startCompass(); setTimeout(function () { if (ov && !gotCompass && !noCompassShown) noCompass(); }, 4000); };
+      $("kvbtns").appendChild(b);
     }
     draw();
   }
@@ -154,10 +164,12 @@
     var now = Date.now(); if (now - lastT > 40) { lastT = now; draw(); }
   }
   function onOri(e) {
+    anyEvt = true;
     if (e.webkitCompassHeading != null && !isNaN(e.webkitCompassHeading)) { feed(e.webkitCompassHeading); return; }   // iPhone
+    if (e.alpha == null) nullAlpha = true;
     if (e.absolute && e.alpha != null && !("ondeviceorientationabsolute" in window)) feed(360 - e.alpha);
   }
-  function onAbs(e) { if (e.alpha != null) feed(360 - e.alpha); }
+  function onAbs(e) { anyEvt = true; if (e.alpha != null) feed(360 - e.alpha); else nullAlpha = true; }
 
   function draw() {
     if (!ov || bearing == null) return;
@@ -165,6 +177,7 @@
     $("kvring").style.transform = "rotate(" + (-hd) + "deg)";
     var rel = (bearing - hd + 360) % 360;
     $("kvarrow").style.transform = "rotate(" + rel + "deg)"; $("kvarrow").classList.add("on");
+    $("kvlbl").style.transform = "rotate(" + (-rel) + "deg)";   // keep the word upright, outside the dial
     if (!gotCompass) return;
     var off = rel > 180 ? rel - 360 : rel, st = $("kvst"), ok = Math.abs(off) <= 8;
     ov.classList.toggle("aligned", ok);
