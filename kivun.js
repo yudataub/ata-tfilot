@@ -249,12 +249,13 @@
     if (gotCompass && sunMode) { sunMode = false; $("kvhow").textContent = HOW; }
     var hd = gotCompass && heading != null ? heading : sunMode ? sunAz : 0;
     $("kvring").style.transform = "rotate(" + (-hd) + "deg)";
+    var sp = $("kvring").getElementsByTagName("span"); for (var i = 0; i < sp.length; i++) sp[i].style.transform = "rotate(" + hd + "deg)";   // letters stay upright
     var rel = (bearing - hd + 360) % 360;
     $("kvarrow").style.transform = "rotate(" + rel + "deg)"; $("kvarrow").classList.add("on");
     $("kvlbl").style.transform = "rotate(" + (-rel) + "deg)";   // keep the word upright, outside the dial
     var off = rel > 180 ? rel - 360 : rel, st = $("kvst"), ok = Math.abs(off) <= 8;
     if (!gotCompass) {
-      if (sunMode) { st.className = "kvst"; st.textContent = Math.abs(off) <= 8 ? "☀️ ירושלים בדיוק לכיוון השמש" : Math.abs(off) >= 172 ? "☀️ ירושלים בדיוק מאחורי השמש" : "☀️ מול השמש, ואז " + (off > 0 ? "ימינה " : "שמאלה ") + Math.round(Math.abs(off)) + "°"; }
+      if (sunMode) { st.className = "kvst"; st.textContent = Math.abs(off) <= 10 ? "☀️ ירושלים כמעט בדיוק לכיוון השמש" : Math.abs(off) >= 170 ? "☀️ ירושלים כמעט בדיוק מאחורי השמש" : "☀️ מול השמש, ואז " + (off > 0 ? "ימינה " : "שמאלה ") + Math.round(Math.abs(off)) + "°"; }
       return;
     }
     ov.classList.toggle("aligned", ok);
